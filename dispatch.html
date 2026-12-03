@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Astana — Live Schedule & OCC Dispatch</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="header__title">
+            <a href="index.html">
+                <img src="image/Air_Astana_logo.png" alt="Air Astana logo">
+            </a>
+        </div>
+        <nav class="header__menu">
+            <ul>
+                <li><a href="index.html">About Us</a></li>
+                <li><a href="fleets.html">Fleet</a></li>
+                <li><a href="Hubs.html">Hubs</a></li>
+                <li><a href="dispatch.html" class="active">Live Schedule</a></li>
+                <li><a href="https://job.airastana.com/home?site_locale=ru" target="_blank">Join Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="section-container">
+        <div class="dispatch-header-bar">
+            <div>
+                <h2><span class="gold-accent">AIR ASTANA</span> | Operations Control Center</h2>
+                <p>Суточное расписание рейсов KC, аналитика и синхронизация с Aviationstack API</p>
+            </div>
+            <div class="sync-pill" id="sync-status">Готов к работе</div>
+        </div>
+
+        <div class="occ-stats">
+            <div class="occ-card">
+                <div class="label">Рейсов по фильтру</div>
+                <div class="value" id="stat-total">0</div>
+            </div>
+            <div class="occ-card">
+                <div class="label">Пассажиров по фильтру</div>
+                <div class="value" id="stat-passengers">0</div>
+            </div>
+            <div class="occ-card">
+                <div class="label">Задержано (Delayed)</div>
+                <div class="value" id="stat-delayed">0</div>
+            </div>
+        </div>
+
+        <div class="occ-toolbar">
+            <button class="occ-btn gold" onclick="syncAviationstack()">Загрузить рейсы KC (Aviationstack)</button>
+            <input type="date" id="filter-date" onchange="loadFlights()" title="Фильтр по дате вылета">
+            <button class="occ-btn secondary" onclick="clearDateFilter()">Все даты</button>
+            <button class="occ-btn" onclick="toggleDelayed()">Только Delayed / Все</button>
+            <button class="occ-btn" onclick="loadFlights()">Обновить таблицу</button>
+        </div>
+
+        <div class="occ-add-form">
+            <input type="text" id="in-code" placeholder="Рейс (KC851)">
+            <input type="text" id="in-aircraft" placeholder="Борт (Airbus A321neo)">
+            <input type="text" id="in-route" placeholder="Маршрут (NQZ - ALA)">
+            <input type="datetime-local" id="in-datetime" title="Дата и время вылета">
+            <input type="number" id="in-passengers" placeholder="Пассажиры (165)">
+            <select id="in-status">
+                <option value="On Time">On Time</option>
+                <option value="Boarding">Boarding</option>
+                <option value="In Flight">In Flight</option>
+                <option value="Delayed">Delayed</option>
+                <option value="Landed">Landed</option>
+            </select>
+            <button class="occ-btn" onclick="addFlight()">+ Добавить рейс</button>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="occ-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Рейс</th>
+                        <th>Воздушное судно</th>
+                        <th>Маршрут</th>
+                        <th>Дата и время вылета</th>
+                        <th>Пассажиры</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="flights-body"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-left">
+                <div class="logo">AIR ASTANA</div>
+                <div class="tagline">From the Heart of Eurasia.</div>
+            </div>
+            <div class="footer-center">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="index.html">About Us</a></li>
+                    <li><a href="fleets.html">Our Fleet</a></li>
+                    <li><a href="Hubs.html">Hubs & Airports</a></li>
+                    <li><a href="dispatch.html">Live Schedule (OCC)</a></li>
+                </ul>
+            </div>
+            <div class="footer-right">
+                <h4>Official Portals</h4>
+                <ul>
+                    <li><a href="https://airastana.com/" target="_blank">Air Astana Official</a></li>
+                    <li><a href="https://nomadclub.airastana.com/" target="_blank">Nomad Club</a></li>
+                    <li><a href="https://job.airastana.com/home?site_locale=ru" target="_blank">Recruitment Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Air Astana OCC &amp; Showcase Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
