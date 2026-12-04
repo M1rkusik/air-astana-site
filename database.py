@@ -38,15 +38,56 @@ def init_db():
         )
         """
     )
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS navigation_logs(
+        id SERIAL PRIMARY KEY,
+        event_type VARCHAR(50) NOT NULL,
+        from_page VARCHAR(120) NOT NULL,
+        to_target VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        )"""
+    )
     conn.commit()
     cursor.close()
     conn.close()
 
 
-def get_all_flights():
+def get_filtered_flights(flight_id=None, search=None, status=None, flight_date=None, min_pax=None, max_pax=None, sort_by="time_asc"):
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id, flight_code, aircraft, route, departure_time, status, passengers FROM flights ORDER BY departure_time, id")
+    query = "SELECT id, flight_code, aircraft, route, departure_time, status, passengers FROM flights WHERE 1=1"
+    params = []
+    if flight_id is not None:
+        query += "AND flights.id = %s"
+        params.append(int(flight_id))
+    if search:
+        query += "AND (LOWER(flights.flight_code) LIKE %s OR LOWER(flights.route) LIKE %s OR LOWER(flights.aircraft) LIKE %s)"
+        pattern = "%" + search.strip().lower() + "%"
+        params.extend([pattern, pattern, pattern])
+    if status:
+        query += "AND LOWER(flights.status) = %s"
+        params.append(status.strip().lower())
+    if flight_date:
+        query += "AND flights.departure_time LIKE %s"
+        params.append(flight_date.strip( + '%'))
+    if min_pax is not None:
+        query += " AND flights.passengers >= %s"
+        params.append(int(min_pax))
+    if max_pax is not None:
+        query += " AND flights.passengers <= %s"
+        params.append(int(min_pax))  
+    order_map = {
+        "time_asc": "flights.departure_time ASC, flights.id ASC",
+        "time_desc": "flights.departure_time DESC, flights.id DESC",
+        "id_asc": "flights.id ASC",
+        "id_desc": "flights.id DESC",
+        "pax_desc": "flights.passengers DESC",
+        "pax_asc": "flights.passengers ASC"
+    }
+    order_clause = order_map.get(sort_by, "flights.departure_time ASC, flights.id ASC")
+    query += "ORDER BY" + order_clause
+    cursor.execute(query, tuple(params))
     rows = cursor.fetchall()
     cursor.close()
     conn.close()
@@ -62,7 +103,8 @@ def get_all_flights():
             "status": r["status"],
             "passengers": r["passengers"]
         })
-    return result
+        return result
+    
 
 
 def upsert_flight(flight_code, aircraft, route, departure_time, status, passengers):
@@ -112,3 +154,26 @@ def clear_flights():
     conn.commit()
     cursor.close()
     conn.close()
+
+def insert_navigation_log(event_type, from_page, to_target):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO navigation_logs (event_type, from_page, to_target) VALUES (%s, %s, %s)",
+        (event_type, from_page, to_target)    
+    )
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+def get_recent_navigation_logs(limit=25):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, event_type, from_page, to_target, TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI:SS') AS logged_at FROM navigation_logs ORDER BY navigation_logs.id DESC LIMIT %s",
+        (int(limit),)
+    )
+    rows = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return [dict(r) for r in rows]

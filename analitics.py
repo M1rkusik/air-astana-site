@@ -19,3 +19,10 @@ def total_passengers(flights):
         return 0
     total = reduce(lambda acc, item: acc + int(item["passengers"]), flights, 0)
     return total
+
+def average_load_factor(flights, avg_capacity=180):
+    if not flights:
+        return 0
+    pax = total_passengers(flights)
+    percentage = round((pax / (len(flights) * avg_capacity)) * 100)
+    return min(percentage, 100)
