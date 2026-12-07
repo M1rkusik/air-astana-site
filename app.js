@@ -1,5 +1,4 @@
 const API_URL = "http://127.0.0.1:8000";
-
 function sendNavigationLog(eventType, toTarget) {
     const fromPage = window.location.pathname.split("/").pop() || "index.html";
     const payload = JSON.stringify({
@@ -18,6 +17,45 @@ function sendNavigationLog(eventType, toTarget) {
             body: payload,
             keepalive: true
         }).catch(() => {});
+    }
+}
+
+async function loadFleetFromDB() {
+    const fleetGrid = document.getElementById("fleet-grid");
+    if (!fleetGrid) return;
+
+    try {
+        const res = await fetch(API_URL + "/fleet");
+        const data = await res.json();
+        fleetGrid.innerHTML = "";
+
+        if (!data.fleet || data.fleet.length === 0) {
+            fleetGrid.innerHTML = `<p style="text-align:center; grid-column: 1 / -1; color: #64748B;">В таблице fleet пока нет записей</p>`;
+            return;
+        }
+
+        data.fleet.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "aircraft-card";
+            card.innerHTML = `
+                <div class="aircraft-image">
+                    <span class="availability">${item.badge}</span>
+                    <img src="${item.image_path}" alt="${item.model}">
+                </div>
+                <h3>${item.model}</h3>
+                <div class="pax-capacity">
+                    <span class="pax-label">${item.pax_capacity}</span>
+                </div>
+                <div class="aircraft-details">
+                    <p><strong>Range:</strong> ${item.flight_range}</p>
+                    <p><strong>Key Route:</strong> ${item.key_route}</p>
+                    <p><strong>Engines:</strong> ${item.engines}</p>
+                </div>
+            `;
+            fleetGrid.appendChild(card);
+        });
+    } catch (err) {
+        fleetGrid.innerHTML = `<p style="text-align:center; grid-column: 1 / -1; color: #DC2626;">Ошибка подключения к FastAPI (127.0.0.1:8000)</p>`;
     }
 }
 
@@ -187,5 +225,7 @@ document.addEventListener("DOMContentLoaded", () => {
         sendNavigationLog("PAGE_LEAVE", currentPage);
     });
 
+    loadFleetFromDB();
     loadFlights();
 });
+

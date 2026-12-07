@@ -38,6 +38,21 @@ def init_db():
         )
         """
     )
+
+    cursor.execute(
+        """
+        CREATE TABLE fleet(
+            id SERIAL PRIMARY KEY,
+            model VARCHAR(100) NOT NULL,
+            badge VARCHAR(50) NOT NULL,
+            image_path VARCHAR(255) NOT NULL,
+            pax_capacity VARCHAR(120) NOT NULL,
+            flight_range VARCHAR(80) NOT NULL,
+            key_route VARCHAR(120) NOT NULL,
+            engines VARCHAR(120) NOT NULL 
+            )
+        """
+    )
     cursor.execute(
         """
         CREATE TABLE IF NOT EXISTS navigation_logs(
@@ -48,10 +63,47 @@ def init_db():
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )"""
     )
+
+    fleet_items=[
+        ("Airbus A321LR", "x11", "image/a321lr.jpg", "166 PAX (16 Business / 150 Economy)", "7,400 km", "ALA - LHR (07:35)", "Pratt & Whitney PW1133G"),
+        ("Airbus A321neo", "x10", "image/A321neo.jpg", "179 PAX (28 Business / 151 Economy)", "6,400 km", "NQZ - FRA (06:45)", "Pratt & Whitney PW1133G"),
+        ("Airbus A320neo", "x11", "image/a320neo.jpg", "148 PAX (16 Business / 132 Economy)", "6,300 km", "NQZ - ALA (01:40)", "Pratt & Whitney PW1127G"),
+        ("Airbus A321-200", "x3", "image/A321.jpg", "179 PAX (28 Business / 151 Economy)", "5,950 km", "ALA - IST (05:45)", "IAE V2533-A5"),
+        ("Boeing 767-300ER", "x3", "image/B767_3.jpg", "223 PAX (30 Business / 193 Economy)", "11,070 km", "ALA - BKK / HKT (06:50)", "Pratt & Whitney PW4062"),
+        ("Boeing 787-9 Dreamliner", "On Order (x3)", "image/b787_9.jpg", "Long-Haul Flagship", "14,010 km", "NQZ / ALA - JFK, NRT", "GEnx-1B")
+    ]
+    for aircraft in fleet_items:
+        cursor.execute(
+            "INSERT INTO fleet (model, badge, image_path, pax_capacity, flight_range, key_route, engines) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            aircraft
+        )
     conn.commit()
     cursor.close()
     conn.close()
 
+def get_all_fleet():
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, model, badge, image_path, pax_capacity, flight_range, key_route, engines FROM fleet ORDER BY fleet.id ASC"
+    )
+    rows = cursor.fetchall()
+    cursor.close()
+    conn.close()
+
+    result = []
+    for r in rows:
+        result.append({
+            "id": r["id"],
+            "model": r["model"],
+            "badge": r["badge"],
+            "image_path": r["image_path"],
+            "pax_capacity": r["pax_capacity"],
+            "flight_range": r["flight_range"],
+            "key_route": r["key_route"],
+            "engines": r["engines"]
+        })
+    return result
 
 def get_filtered_flights(flight_id=None, search=None, status=None, flight_date=None, min_pax=None, max_pax=None, sort_by="time_asc"):
     conn = get_connection()

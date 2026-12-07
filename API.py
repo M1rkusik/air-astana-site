@@ -112,6 +112,15 @@ def sync_from_aviationstack():
 def on_startup():
     database.init_db()
 
+@app.get("/fleet")
+def read_fleet():
+    fleet_list = database.get_all_fleet()
+    return {
+        "airline": "Air Astana",
+        "total_models": len(fleet_list),
+        "fleet": fleet_list
+    }
+
 
 @app.get("/flights")
 def read_flights(
@@ -223,3 +232,17 @@ def remove_flight(flight_id: int):
         raise HTTPException(status_code=404, detail="Рейс не найден")
     logger.info("[FLIGHT DELETE] Рейс удален ID = " +str(flight_id))
     return {"message": "Рейс удален"}
+
+
+@app.post("/logs/navigation")
+def log_navigation(event: NavigationEvent):
+    database.insert_navigation_log(event.event_type, event.from_page, event.to_target)
+    logger.info("[NAV LOG] [" + event.event_type + "] Стр: " + event.from_page + " ---> Куда: " + event.to_target)
+    return {"status": "logged"}
+
+
+@app.get("/logs/navigation")
+def read_navigation_logs(limit: int = Query(default=25)):
+    logs = database.get_recent_navigation_logs(limit=limit)
+    return {"logs": logs}
+

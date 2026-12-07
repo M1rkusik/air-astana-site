@@ -28,105 +28,11 @@
     <main class="section-container">
         <section class="fleet-header">
             <h2>Our Fleet</h2>
-            <p>One of the youngest and most modern aircraft fleets in Central Asia</p>
+            <p>One of the youngest and most modern aircraft fleets in Central Asia (loaded live from PostgreSQL)</p>
         </section>
 
-        <section class="aircraft-grid">
-            <div class="aircraft-card">
-                <div class="aircraft-image">
-                    <span class="availability">x11</span>
-                    <img src="image/a321lr.jpg" alt="Airbus A321LR">
-                </div>
-                <h3>Airbus A321LR</h3>
-                <div class="pax-capacity">
-                    <span class="pax-label">166 PAX (16 Business / 150 Economy)</span>
-                </div>
-                <div class="aircraft-details">
-                    <p><strong>Range:</strong> 7,400 km</p>
-                    <p><strong>Key Route:</strong> ALA - LHR (09:35)</p>
-                    <p><strong>Engines:</strong> Pratt &amp; Whitney PW1133G</p>
-                </div>
-            </div>
-
-            <div class="aircraft-card">
-                <div class="aircraft-image">
-                    <span class="availability">x10</span>
-                    <img src="image/A321neo.jpg" alt="Airbus A321neo">
-                </div>
-                <h3>Airbus A321neo</h3>
-                <div class="pax-capacity">
-                    <span class="pax-label">179 PAX (28 Business / 151 Economy)</span>
-                </div>
-                <div class="aircraft-details">
-                    <p><strong>Range:</strong> 6,400 km</p>
-                    <p><strong>Key Route:</strong> NQZ - FRA (06:45)</p>
-                    <p><strong>Engines:</strong> Pratt &amp; Whitney PW1133G</p>
-                </div>
-            </div>
-
-            <div class="aircraft-card">
-                <div class="aircraft-image">
-                    <span class="availability">x11</span>
-                    <img src="image/a320neo.jpg" alt="Airbus A320neo">
-                </div>
-                <h3>Airbus A320neo</h3>
-                <div class="pax-capacity">
-                    <span class="pax-label">148 PAX (16 Business / 132 Economy)</span>
-                </div>
-                <div class="aircraft-details">
-                    <p><strong>Range:</strong> 6,300 km</p>
-                    <p><strong>Key Route:</strong> NQZ - ALA (01:40)</p>
-                    <p><strong>Engines:</strong> Pratt &amp; Whitney PW1127G</p>
-                </div>
-            </div>
-
-            <div class="aircraft-card">
-                <div class="aircraft-image">
-                    <span class="availability">x3</span>
-                    <img src="image/a321.jpg" alt="Airbus A321-200">
-                </div>
-                <h3>Airbus A321-200</h3>
-                <div class="pax-capacity">
-                    <span class="pax-label">179 PAX (28 Business / 151 Economy)</span>
-                </div>
-                <div class="aircraft-details">
-                    <p><strong>Range:</strong> 5,950 km</p>
-                    <p><strong>Key Route:</strong> ALA - IST (05:45)</p>
-                    <p><strong>Engines:</strong> IAE V2533-A5</p>
-                </div>
-            </div>
-
-            <div class="aircraft-card">
-                <div class="aircraft-image">
-                    <span class="availability">x3</span>
-                    <img src="image/b767_3.jpg" alt="Boeing 767-300ER">
-                </div>
-                <h3>Boeing 767-300ER</h3>
-                <div class="pax-capacity">
-                    <span class="pax-label">223 PAX (30 Business / 193 Economy)</span>
-                </div>
-                <div class="aircraft-details">
-                    <p><strong>Range:</strong> 11,070 km</p>
-                    <p><strong>Key Route:</strong> ALA - BKK / HKT (06:50)</p>
-                    <p><strong>Engines:</strong> Pratt &amp; Whitney PW4062</p>
-                </div>
-            </div>
-
-            <div class="aircraft-card">
-                <div class="aircraft-image">
-                    <span class="availability">On Order (x3)</span>
-                    <img src="image/b787_9.jpg" alt="Boeing 787-9 Dreamliner">
-                </div>
-                <h3>Boeing 787-9 Dreamliner</h3>
-                <div class="pax-capacity">
-                    <span class="pax-label">Long-Haul Flagship</span>
-                </div>
-                <div class="aircraft-details">
-                    <p><strong>Range:</strong> 14,010 km</p>
-                    <p><strong>Planned Routes:</strong> NQZ / ALA - JFK, NRT</p>
-                    <p><strong>Engines:</strong> GEnx-1B</p>
-                </div>
-            </div>
+        <section class="aircraft-grid" id="fleet-grid">
+            <p style="text-align:center; grid-column: 1 / -1; color: #64748B;">Загрузка флота из базы данных...</p>
         </section>
     </main>
 
@@ -142,6 +48,7 @@
                     <li><a href="index.html">About Us</a></li>
                     <li><a href="fleets.html">Our Fleet</a></li>
                     <li><a href="Hubs.html">Hubs & Airports</a></li>
+                    <li><a href="dispatch.html">Live Schedule (OCC)</a></li>
                     <li><a href="https://job.airastana.com/home?site_locale=ru" target="_blank">Careers</a></li>
                 </ul>
             </div>
@@ -159,5 +66,6 @@
         </div>
     </footer>
 
+    <script src="app.js"></script>
 </body>
 </html>
