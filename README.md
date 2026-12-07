@@ -27,7 +27,7 @@ Vanilla JavaScript (app.js) — асинхронное взаимодейств�
 project-po/
 ├── API.py              # Основной сервер FastAPI и маршруты REST API
 ├── database.py         # Подключение к PostgreSQL и SQL-запросы (CRUD + UPSERT)
-├── analytics.py        # Функции аналитики и подсчёта статистики
+├── analitics.py        # Функции аналитики и подсчёта статистики
 ├── index.html          # Главная страница портала Air Astana
 ├── fleets.html         # Страница воздушного флота авиакомпании
 ├── Hubs.html           # Страница базовых аэропортов (ALA, NQZ)
