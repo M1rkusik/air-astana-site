@@ -143,10 +143,11 @@ def read_flights(
     )
     
     return {
-        "airline": "Air Astana OCC",
+       "airline": "Air Astana OCC",
         "total_flights": len(flights),
         "total_passengers": analitics.total_passengers(flights),
         "delayed_count": len(analitics.filter_delayed_flights(flights)),
+        "average_load": analitics.average_load_factor(flights),
         "summaries": analitics.format_flight_summaries(flights),
         "flights": flights
     }

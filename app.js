@@ -1,4 +1,5 @@
 const API_URL = "http://127.0.0.1:8000";
+
 function sendNavigationLog(eventType, toTarget) {
     const fromPage = window.location.pathname.split("/").pop() || "index.html";
     const payload = JSON.stringify({
@@ -98,6 +99,9 @@ async function loadFlights() {
         document.getElementById("stat-passengers").textContent = Number(data.total_passengers).toLocaleString("ru-RU");
         document.getElementById("stat-delayed").textContent = data.delayed_count;
         document.getElementById("stat-load").textContent = data.average_load + "%";
+        if (statusEl && statusEl.textContent.startsWith("Нет связи")) {
+            statusEl.textContent = "Подключено к FastAPI";
+        }
 
         tbody.innerHTML = "";
         if (!data.flights || data.flights.length === 0) {
@@ -125,7 +129,7 @@ async function loadFlights() {
                         <option value="Delayed">Delayed</option>
                         <option value="Landed">Landed</option>
                     </select>
-                    <button class="occ-btn danger" onclick="deleteFlight(${f.id})">Удалить</button>
+                    <button type="button" class="occ-btn danger" onclick="deleteFlight(${f.id})">Удалить</button>
                 </td>
             `;
             tbody.appendChild(tr);
@@ -135,6 +139,10 @@ async function loadFlights() {
             statusEl.textContent = "Нет связи с FastAPI (127.0.0.1:8000)";
         }
     }
+}
+
+function applyFilters() {
+    loadFlights();
 }
 
 function resetAllFilters() {
@@ -148,10 +156,33 @@ function resetAllFilters() {
     loadFlights();
 }
 
-function downloadBackendCSV() {
+async function downloadBackendCSV() {
+    const statusEl = document.getElementById("sync-status");
     const queryString = buildFilterQueryString();
     sendNavigationLog("EXPORT_CSV", "/flights/export" + queryString);
-    window.location.href = API_URL + "/flights/export" + queryString;
+    try {
+        const res = await fetch(API_URL + "/flights/export" + queryString);
+        if (!res.ok) {
+            if (statusEl) statusEl.textContent = "Ошибка выгрузки CSV";
+            return;
+        }
+        const csvBlob = await res.blob();
+        const url = window.URL.createObjectURL(csvBlob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "air_astana_schedule.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        if (statusEl) statusEl.textContent = "CSV-отчёт скачан";
+    } catch (err) {
+        if (statusEl) statusEl.textContent = "Сервер FastAPI не запущен";
+    }
+}
+
+function exportFilteredCSV() {
+    downloadBackendCSV();
 }
 
 async function syncAviationstack() {
@@ -172,24 +203,32 @@ async function syncAviationstack() {
 }
 
 async function addFlight() {
+    const statusEl = document.getElementById("sync-status");
     const rawDt = document.getElementById("in-datetime").value;
-    const formattedDt = rawDt ? rawDt.replace("T", " ") : "2026-12-04 15:30";
+    const formattedDt = rawDt ? rawDt.replace("T", " ") : "2026-12-07 15:30";
 
     const payload = {
-        flight_code: document.getElementById("in-code").value || "KC101",
-        aircraft: document.getElementById("in-aircraft").value || "Airbus A321neo",
-        route: document.getElementById("in-route").value || "NQZ - ALA",
+        flight_code: document.getElementById("in-code").value.trim() || "KC101",
+        aircraft: document.getElementById("in-aircraft").value.trim() || "Airbus A321neo",
+        route: document.getElementById("in-route").value.trim() || "NQZ - ALA",
         departure_time: formattedDt,
         passengers: Number(document.getElementById("in-passengers").value || 165),
         status: document.getElementById("in-status").value
     };
 
-    await fetch(API_URL + "/flights", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-    });
-    loadFlights();
+    try {
+        const res = await fetch(API_URL + "/flights", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+            if (statusEl) statusEl.textContent = "Рейс " + payload.flight_code + " сохранён";
+            loadFlights();
+        }
+    } catch (err) {
+        if (statusEl) statusEl.textContent = "Ошибка сохранения рейса";
+    }
 }
 
 async function updateStatus(id, newStatus) {
@@ -228,4 +267,3 @@ document.addEventListener("DOMContentLoaded", () => {
     loadFleetFromDB();
     loadFlights();
 });
-

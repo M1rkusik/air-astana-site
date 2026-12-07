@@ -54,17 +54,17 @@
         </div>
 
         <div class="occ-toolbar">
-            <button class="occ-btn gold" onclick="syncAviationstack()">Загрузить рейсы KC (Aviationstack)</button>
-            <button class="occ-btn" onclick="loadFlights()">Обновить из БД</button>
-            <button class="occ-btn secondary" onclick="exportFilteredCSV()">Скачать отчёт (CSV)</button>
+            <button type="button" class="occ-btn gold" onclick="syncAviationstack()">Загрузить рейсы KC (Aviationstack)</button>
+            <button type="button" class="occ-btn" onclick="loadFlights()">Обновить из БД</button>
+            <button type="button" class="occ-btn secondary" onclick="downloadBackendCSV()">Скачать отчёт (CSV)</button>
         </div>
 
         <div class="filter-panel">
-            <div class="filter-panel-title">Фильтры и сортировка расписания</div>
+            <div class="filter-panel-title">Фильтры и сортировка расписания (через PostgreSQL + FastAPI)</div>
             <div class="filter-grid">
-                <input type="number" id="filter-id" placeholder="Поиск по ID (напр. 1)" oninput="applyFilters()">
-                <input type="text" id="filter-search" placeholder="Рейс, маршрут, борт..." oninput="applyFilters()">
-                <select id="filter-status" onchange="applyFilters()">
+                <input type="number" id="filter-id" placeholder="Поиск по ID (напр. 1)" oninput="loadFlights()">
+                <input type="text" id="filter-search" placeholder="Рейс, маршрут, борт..." oninput="loadFlights()">
+                <select id="filter-status" onchange="loadFlights()">
                     <option value="">Все статусы</option>
                     <option value="On Time">On Time</option>
                     <option value="Boarding">Boarding</option>
@@ -73,10 +73,10 @@
                     <option value="Landed">Landed</option>
                     <option value="Cancelled">Cancelled</option>
                 </select>
-                <input type="date" id="filter-date" onchange="applyFilters()" title="Фильтр по дате вылета">
-                <input type="number" id="filter-min-pax" placeholder="Пассажиров ОТ" oninput="applyFilters()">
-                <input type="number" id="filter-max-pax" placeholder="Пассажиров ДО" oninput="applyFilters()">
-                <select id="sort-by" onchange="applyFilters()">
+                <input type="date" id="filter-date" onchange="loadFlights()" title="Фильтр по дате вылета">
+                <input type="number" id="filter-min-pax" placeholder="Пассажиров ОТ" oninput="loadFlights()">
+                <input type="number" id="filter-max-pax" placeholder="Пассажиров ДО" oninput="loadFlights()">
+                <select id="sort-by" onchange="loadFlights()">
                     <option value="time_asc">Сорт: Время вылета (↑)</option>
                     <option value="time_desc">Сорт: Время вылета (↓)</option>
                     <option value="id_asc">Сорт: ID по возрастанию</option>
@@ -84,7 +84,7 @@
                     <option value="pax_desc">Сорт: Больше пассажиров</option>
                     <option value="pax_asc">Сорт: Меньше пассажиров</option>
                 </select>
-                <button class="occ-btn secondary" onclick="resetAllFilters()">Сбросить фильтры</button>
+                <button type="button" class="occ-btn secondary" onclick="resetAllFilters()">Сбросить фильтры</button>
             </div>
         </div>
 
@@ -101,7 +101,7 @@
                 <option value="Delayed">Delayed</option>
                 <option value="Landed">Landed</option>
             </select>
-            <button class="occ-btn" onclick="addFlight()">+ Добавить рейс</button>
+            <button type="button" class="occ-btn" onclick="addFlight()">+ Добавить рейс</button>
         </div>
 
         <div class="table-wrapper">

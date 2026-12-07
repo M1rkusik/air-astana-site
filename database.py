@@ -38,7 +38,7 @@ def init_db():
         )
         """
     )
-
+    cursor.execute("DROP TABLE IF EXISTS fleet")
     cursor.execute(
         """
         CREATE TABLE fleet(
@@ -111,17 +111,17 @@ def get_filtered_flights(flight_id=None, search=None, status=None, flight_date=N
     query = "SELECT id, flight_code, aircraft, route, departure_time, status, passengers FROM flights WHERE 1=1"
     params = []
     if flight_id is not None:
-        query += "AND flights.id = %s"
+        query += " AND flights.id = %s"
         params.append(int(flight_id))
     if search:
-        query += "AND (LOWER(flights.flight_code) LIKE %s OR LOWER(flights.route) LIKE %s OR LOWER(flights.aircraft) LIKE %s)"
+        query += " AND (LOWER(flights.flight_code) LIKE %s OR LOWER(flights.route) LIKE %s OR LOWER(flights.aircraft) LIKE %s)"
         pattern = "%" + search.strip().lower() + "%"
         params.extend([pattern, pattern, pattern])
     if status:
-        query += "AND LOWER(flights.status) = %s"
+        query += " AND LOWER(flights.status) = %s"
         params.append(status.strip().lower())
     if flight_date:
-        query += "AND flights.departure_time LIKE %s"
+        query += " AND flights.departure_time LIKE %s"
         params.append(flight_date.strip( + '%'))
     if min_pax is not None:
         query += " AND flights.passengers >= %s"
