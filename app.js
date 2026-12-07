@@ -1,42 +1,82 @@
 const API_URL = "http://127.0.0.1:8000";
-let onlyDelayed = false;
+
+function sendNavigationLog(eventType, toTarget) {
+    const fromPage = window.location.pathname.split("/").pop() || "index.html";
+    const payload = JSON.stringify({
+        event_type: eventType,
+        from_page: fromPage,
+        to_target: toTarget
+    });
+
+    if (navigator.sendBeacon) {
+        const blob = new Blob([payload], { type: "application/json" });
+        navigator.sendBeacon(API_URL + "/logs/navigation", blob);
+    } else {
+        fetch(API_URL + "/logs/navigation", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: payload,
+            keepalive: true
+        }).catch(() => {});
+    }
+}
+
+function buildFilterQueryString() {
+    const params = new URLSearchParams();
+    const idEl = document.getElementById("filter-id");
+    if (!idEl) return "";
+
+    const flightId = idEl.value.trim();
+    const search = document.getElementById("filter-search").value.trim();
+    const status = document.getElementById("filter-status").value;
+    const flightDate = document.getElementById("filter-date").value;
+    const minPax = document.getElementById("filter-min-pax").value.trim();
+    const maxPax = document.getElementById("filter-max-pax").value.trim();
+    const sortBy = document.getElementById("sort-by").value;
+
+    if (flightId) params.append("flight_id", flightId);
+    if (search) params.append("search", search);
+    if (status) params.append("status", status);
+    if (flightDate) params.append("flight_date", flightDate);
+    if (minPax !== "") params.append("min_pax", minPax);
+    if (maxPax !== "") params.append("max_pax", maxPax);
+    if (sortBy) params.append("sort_by", sortBy);
+
+    const qs = params.toString();
+    return qs ? "?" + qs : "";
+}
 
 async function loadFlights() {
+    const tbody = document.getElementById("flights-body");
+    if (!tbody) return;
+
     const statusEl = document.getElementById("sync-status");
     try {
-        const res = await fetch(API_URL + "/flights");
+        const queryString = buildFilterQueryString();
+        const res = await fetch(API_URL + "/flights" + queryString);
         const data = await res.json();
 
-        const selectedDate = document.getElementById("filter-date").value;
-        let list = data.flights;
+        document.getElementById("stat-total").textContent = data.total_flights;
+        document.getElementById("stat-passengers").textContent = Number(data.total_passengers).toLocaleString("ru-RU");
+        document.getElementById("stat-delayed").textContent = data.delayed_count;
+        document.getElementById("stat-load").textContent = data.average_load + "%";
 
-        if (selectedDate) {
-            list = list.filter(f => f.departure_time && f.departure_time.startsWith(selectedDate));
-        }
-        if (onlyDelayed) {
-            list = list.filter(f => f.status.toLowerCase() === "delayed");
-        }
-
-        const filteredPassengers = list.reduce((sum, f) => sum + Number(f.passengers || 0), 0);
-        const filteredDelayed = list.filter(f => f.status.toLowerCase() === "delayed").length;
-
-        document.getElementById("stat-total").textContent = list.length;
-        document.getElementById("stat-passengers").textContent = filteredPassengers;
-        document.getElementById("stat-delayed").textContent = filteredDelayed;
-
-        const tbody = document.getElementById("flights-body");
         tbody.innerHTML = "";
+        if (!data.flights || data.flights.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 24px; color: #64748B;">По выбранным фильтрам в PostgreSQL рейсов не найдено</td></tr>`;
+            return;
+        }
 
-        list.forEach(f => {
+        data.flights.forEach(f => {
             const badgeClass = f.status.replace(" ", "-");
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td>${f.id}</td>
+                <td><strong>#${f.id}</strong></td>
                 <td><strong>${f.flight_code}</strong></td>
                 <td>${f.aircraft}</td>
                 <td>${f.route}</td>
                 <td><strong>${f.departure_time}</strong></td>
-                <td>${f.passengers}</td>
+                <td>${f.passengers} чел.</td>
                 <td><span class="badge ${badgeClass}">${f.status}</span></td>
                 <td>
                     <select class="status-select" onchange="updateStatus(${f.id}, this.value)">
@@ -53,8 +93,27 @@ async function loadFlights() {
             tbody.appendChild(tr);
         });
     } catch (err) {
-        statusEl.textContent = "Нет связи с FastAPI (127.0.0.1:8000)";
+        if (statusEl) {
+            statusEl.textContent = "Нет связи с FastAPI (127.0.0.1:8000)";
+        }
     }
+}
+
+function resetAllFilters() {
+    document.getElementById("filter-id").value = "";
+    document.getElementById("filter-search").value = "";
+    document.getElementById("filter-status").value = "";
+    document.getElementById("filter-date").value = "";
+    document.getElementById("filter-min-pax").value = "";
+    document.getElementById("filter-max-pax").value = "";
+    document.getElementById("sort-by").value = "time_asc";
+    loadFlights();
+}
+
+function downloadBackendCSV() {
+    const queryString = buildFilterQueryString();
+    sendNavigationLog("EXPORT_CSV", "/flights/export" + queryString);
+    window.location.href = API_URL + "/flights/export" + queryString;
 }
 
 async function syncAviationstack() {
@@ -76,7 +135,7 @@ async function syncAviationstack() {
 
 async function addFlight() {
     const rawDt = document.getElementById("in-datetime").value;
-    const formattedDt = rawDt ? rawDt.replace("T", " ") : "2026-12-02 14:00";
+    const formattedDt = rawDt ? rawDt.replace("T", " ") : "2026-12-04 15:30";
 
     const payload = {
         flight_code: document.getElementById("in-code").value || "KC101",
@@ -110,16 +169,23 @@ async function deleteFlight(id) {
     loadFlights();
 }
 
-function clearDateFilter() {
-    document.getElementById("filter-date").value = "";
-    loadFlights();
-}
-
-function toggleDelayed() {
-    onlyDelayed = !onlyDelayed;
-    loadFlights();
-}
-
 document.addEventListener("DOMContentLoaded", () => {
+    const currentPage = window.location.pathname.split("/").pop() || "index.html";
+    sendNavigationLog("PAGE_OPEN", currentPage);
+
+    document.addEventListener("click", (e) => {
+        const link = e.target.closest("a");
+        if (!link) return;
+        const href = link.getAttribute("href") || "";
+        if (!href || href.startsWith("#")) return;
+
+        const isExternal = href.startsWith("http://") || href.startsWith("https://");
+        sendNavigationLog(isExternal ? "EXTERNAL_EXIT" : "INTERNAL_NAV", href);
+    });
+
+    window.addEventListener("beforeunload", () => {
+        sendNavigationLog("PAGE_LEAVE", currentPage);
+    });
+
     loadFlights();
 });
