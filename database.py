@@ -45,7 +45,7 @@ def init_db():
         event_type VARCHAR(50) NOT NULL,
         from_page VARCHAR(120) NOT NULL,
         to_target VARCHAR(255) NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )"""
     )
     conn.commit()
