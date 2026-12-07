@@ -29,32 +29,63 @@
         <div class="dispatch-header-bar">
             <div>
                 <h2><span class="gold-accent">AIR ASTANA</span> | Operations Control Center</h2>
-                <p>Суточное расписание рейсов KC, аналитика и синхронизация с Aviationstack API</p>
+                <p>Интерактивный диспетчерский пульт, фильтрация рейсов и синхронизация с Aviationstack API</p>
             </div>
             <div class="sync-pill" id="sync-status">Готов к работе</div>
         </div>
 
-        <div class="occ-stats">
+        <div class="occ-stats-4">
             <div class="occ-card">
-                <div class="label">Рейсов по фильтру</div>
+                <div class="label">Рейсов в выборке</div>
                 <div class="value" id="stat-total">0</div>
             </div>
             <div class="occ-card">
-                <div class="label">Пассажиров по фильтру</div>
+                <div class="label">Всего пассажиров</div>
                 <div class="value" id="stat-passengers">0</div>
             </div>
             <div class="occ-card">
                 <div class="label">Задержано (Delayed)</div>
                 <div class="value" id="stat-delayed">0</div>
             </div>
+            <div class="occ-card">
+                <div class="label">Средняя загрузка</div>
+                <div class="value" id="stat-load">0%</div>
+            </div>
         </div>
 
         <div class="occ-toolbar">
             <button class="occ-btn gold" onclick="syncAviationstack()">Загрузить рейсы KC (Aviationstack)</button>
-            <input type="date" id="filter-date" onchange="loadFlights()" title="Фильтр по дате вылета">
-            <button class="occ-btn secondary" onclick="clearDateFilter()">Все даты</button>
-            <button class="occ-btn" onclick="toggleDelayed()">Только Delayed / Все</button>
-            <button class="occ-btn" onclick="loadFlights()">Обновить таблицу</button>
+            <button class="occ-btn" onclick="loadFlights()">Обновить из БД</button>
+            <button class="occ-btn secondary" onclick="exportFilteredCSV()">Скачать отчёт (CSV)</button>
+        </div>
+
+        <div class="filter-panel">
+            <div class="filter-panel-title">Фильтры и сортировка расписания</div>
+            <div class="filter-grid">
+                <input type="number" id="filter-id" placeholder="Поиск по ID (напр. 1)" oninput="applyFilters()">
+                <input type="text" id="filter-search" placeholder="Рейс, маршрут, борт..." oninput="applyFilters()">
+                <select id="filter-status" onchange="applyFilters()">
+                    <option value="">Все статусы</option>
+                    <option value="On Time">On Time</option>
+                    <option value="Boarding">Boarding</option>
+                    <option value="In Flight">In Flight</option>
+                    <option value="Delayed">Delayed</option>
+                    <option value="Landed">Landed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+                <input type="date" id="filter-date" onchange="applyFilters()" title="Фильтр по дате вылета">
+                <input type="number" id="filter-min-pax" placeholder="Пассажиров ОТ" oninput="applyFilters()">
+                <input type="number" id="filter-max-pax" placeholder="Пассажиров ДО" oninput="applyFilters()">
+                <select id="sort-by" onchange="applyFilters()">
+                    <option value="time_asc">Сорт: Время вылета (↑)</option>
+                    <option value="time_desc">Сорт: Время вылета (↓)</option>
+                    <option value="id_asc">Сорт: ID по возрастанию</option>
+                    <option value="id_desc">Сорт: ID по убыванию</option>
+                    <option value="pax_desc">Сорт: Больше пассажиров</option>
+                    <option value="pax_asc">Сорт: Меньше пассажиров</option>
+                </select>
+                <button class="occ-btn secondary" onclick="resetAllFilters()">Сбросить фильтры</button>
+            </div>
         </div>
 
         <div class="occ-add-form">

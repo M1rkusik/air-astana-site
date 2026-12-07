@@ -86,7 +86,7 @@ def get_filtered_flights(flight_id=None, search=None, status=None, flight_date=N
         "pax_asc": "flights.passengers ASC"
     }
     order_clause = order_map.get(sort_by, "flights.departure_time ASC, flights.id ASC")
-    query += "ORDER BY" + order_clause
+    query += " ORDER BY " + order_clause
     cursor.execute(query, tuple(params))
     rows = cursor.fetchall()
     cursor.close()
@@ -103,7 +103,7 @@ def get_filtered_flights(flight_id=None, search=None, status=None, flight_date=N
             "status": r["status"],
             "passengers": r["passengers"]
         })
-        return result
+    return result
     
 
 

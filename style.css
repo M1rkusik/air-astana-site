@@ -576,7 +576,7 @@ main {
 }
 
 
-/* OCC Live Dispatch Page Styles */
+
 .dispatch-header-bar {
     background: linear-gradient(135deg, #00183E, #0B2D63);
     color: #FFFFFF;
@@ -769,3 +769,56 @@ main {
         gap: 12px;
     }
 }
+.occ-stats-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+        .filter-panel {
+            background: #FFFFFF;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 24, 62, 0.05);
+            margin-bottom: 20px;
+            border-left: 4px solid #00183E;
+        }
+        .filter-panel-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #00183E;
+            margin-bottom: 12px;
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            align-items: center;
+        }
+        .filter-grid input,
+        .filter-grid select {
+            padding: 9px 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: #1E293B;
+            background: #F8FAFC;
+        }
+        .filter-grid input:focus,
+        .filter-grid select:focus {
+            outline: none;
+            border-color: #C5A059;
+            background: #FFFFFF;
+        }
+        @media (max-width: 900px) {
+            .occ-stats-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 540px) {
+            .occ-stats-4 {
+                grid-template-columns: 1fr;
+            }
+        }
