@@ -1,12 +1,20 @@
+import logging
 import random
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel
 import requests
 import database
 import analitics
 from datetime import date
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S"
+)
+logger = logging.getLogger("air_astana_occ")
 
 AVIATIONSTACK_KEY = "c289dd3a2180003917e88b500569cf77"
 
@@ -31,6 +39,11 @@ class FlightCreate(BaseModel):
 
 class StatusUpdate(BaseModel):
     status: str
+
+class NavigationEvent(BaseModel):
+    event_type: str
+    from_page: str
+    to_target: str
 
 
 def sync_from_aviationstack():
@@ -101,8 +114,25 @@ def on_startup():
 
 
 @app.get("/flights")
-def read_flights():
-    flights = database.get_all_flights()
+def read_flights(
+    flight_id: int = Query(default=None),
+    search: str = Query(default=None),
+    status: str = Query(default=None),
+    flight_date: str = Query(default=None),
+    min_pax: int = Query(default=None),
+    max_pax: int = Query(default=None),
+    sort_by: str = Query(default="time_asc")
+):
+    flights = database.get_filtered_flights(
+        flight_id=flight_id,
+        search=search,
+        status=status,
+        flight_date=flight_date,
+        min_pax=min_pax,
+        max_pax=max_pax,
+        sort_by=sort_by
+    )
+    
     return {
         "airline": "Air Astana OCC",
         "total_flights": len(flights),
@@ -112,6 +142,45 @@ def read_flights():
         "flights": flights
     }
 
+@app.get("/flights/export")
+def export_flights_csv(
+    flight_id: int = Query(default=None),
+    search: str = Query(default=None),
+    status: str = Query(default=None),
+    flight_date: str = Query(default=None),
+    min_pax: int = Query(default=None),
+    max_pax: int = Query(default=None),
+    sort_by: str = Query(default="time_asc")
+):
+    flights = database.get_filtered_flights(
+        flight_id=flight_id,
+        search=search,
+        status=status,
+        flight_date=flight_date,
+        min_pax=min_pax,
+        max_pax=max_pax,
+        sort_by=sort_by
+    )
+    lines = ["ID,Flight Code,Aircraft,Route,Departure Time,Passengers,Status"]
+    for f in flights:
+        row_values = [
+            str(f["id"]),
+            str(f["flight_code"]),
+            str(f["aircraft"]),
+            str(f["route"]),
+            str(f["departure_time"]),
+            str(f["passengers"]),
+            str(f["status"])
+        ]
+        lines.append(",".join(row_values))
+
+    csv_text = "\n".join(lines)
+    logger.info("[EXPORT] Выгружен CSV-отчёт (" + str(len(flights)) + " рейсов)")
+    return Response(
+        content=csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=air_astana_schedule.csv"}
+    )
 
 @app.post("/flights/sync")
 def trigger_sync():
@@ -119,6 +188,7 @@ def trigger_sync():
         count = sync_from_aviationstack()
         return {"message": "Синхронизировано с Aviationstack", "synced": count}
     except Exception as e:
+        logger.error("[SYNC ERROR] " + str(e))
         raise HTTPException(status_code=502, detail=str(e))
 
 
@@ -132,7 +202,9 @@ def create_flight(flight: FlightCreate):
         flight.status,
         flight.passengers
     )
+    logger.info("[FLIGHT CREATE] Добавлен/обновлён рейс " + flight.flight_code + " (" + flight.route + ")")
     return {"message": "Рейс сохранен"}
+
 
 
 @app.put("/flights/{flight_id}/status")
@@ -140,6 +212,7 @@ def change_status(flight_id: int, data: StatusUpdate):
     ok = database.update_flight_status(flight_id, data.status)
     if not ok:
         raise HTTPException(status_code=404, detail="Рейс не найден")
+    logger.info("[STATUS UPDATE] Рейс ID=" +str(flight_id) + "->" + data.status)
     return {"message": "Статус обновлен"}
 
 
@@ -148,4 +221,5 @@ def remove_flight(flight_id: int):
     ok = database.delete_flight(flight_id)
     if not ok:
         raise HTTPException(status_code=404, detail="Рейс не найден")
+    logger.info("[FLIGHT DELETE] Рейс удален ID = " +str(flight_id))
     return {"message": "Рейс удален"}
