@@ -20,6 +20,7 @@
                 <li><a href="fleets.html">Fleet</a></li>
                 <li><a href="Hubs.html">Hubs</a></li>
                 <li><a href="dispatch.html" class="active">Live Schedule</a></li>
+                <li><a href="cabinet.html" id="nav-cabinet-link" class="nav-auth-badge">Tickets &amp; Cabinet</a></li>
                 <li><a href="https://job.airastana.com/home?site_locale=ru" target="_blank">Join Us</a></li>
             </ul>
         </nav>
@@ -54,9 +55,10 @@
         </div>
 
         <div class="occ-toolbar">
-            <button type="button" class="occ-btn gold" onclick="syncAviationstack()">Загрузить рейсы KC (Aviationstack)</button>
+            <button type="button" class="occ-btn gold admin-only hidden" onclick="syncAviationstack()">Загрузить рейсы KC (Aviationstack)</button>
             <button type="button" class="occ-btn" onclick="loadFlights()">Обновить из БД</button>
             <button type="button" class="occ-btn secondary" onclick="downloadBackendCSV()">Скачать отчёт (CSV)</button>
+            <a href="cabinet.html" class="occ-btn gold" style="text-decoration:none;">Купить билет / Проверить бронь</a>
         </div>
 
         <div class="filter-panel">
@@ -67,6 +69,7 @@
                 <select id="filter-status" onchange="loadFlights()">
                     <option value="">Все статусы</option>
                     <option value="On Time">On Time</option>
+                    <option value="Scheduled">Scheduled</option>
                     <option value="Boarding">Boarding</option>
                     <option value="In Flight">In Flight</option>
                     <option value="Delayed">Delayed</option>
@@ -88,7 +91,7 @@
             </div>
         </div>
 
-        <div class="occ-add-form">
+        <div class="occ-add-form admin-only hidden">
             <input type="text" id="in-code" placeholder="Рейс (KC851)">
             <input type="text" id="in-aircraft" placeholder="Борт (Airbus A321neo)">
             <input type="text" id="in-route" placeholder="Маршрут (NQZ - ALA)">
@@ -96,6 +99,7 @@
             <input type="number" id="in-passengers" placeholder="Пассажиры (165)">
             <select id="in-status">
                 <option value="On Time">On Time</option>
+                <option value="Scheduled">Scheduled</option>
                 <option value="Boarding">Boarding</option>
                 <option value="In Flight">In Flight</option>
                 <option value="Delayed">Delayed</option>
@@ -115,7 +119,7 @@
                         <th>Дата и время вылета</th>
                         <th>Пассажиры</th>
                         <th>Статус</th>
-                        <th>Действия</th>
+                        <th class="admin-only hidden">Действия (Admin)</th>
                     </tr>
                 </thead>
                 <tbody id="flights-body"></tbody>
@@ -134,8 +138,9 @@
                 <ul>
                     <li><a href="index.html">About Us</a></li>
                     <li><a href="fleets.html">Our Fleet</a></li>
-                    <li><a href="Hubs.html">Hubs & Airports</a></li>
+                    <li><a href="Hubs.html">Hubs &amp; Airports</a></li>
                     <li><a href="dispatch.html">Live Schedule (OCC)</a></li>
+                    <li><a href="cabinet.html">Tickets &amp; Admin</a></li>
                 </ul>
             </div>
             <div class="footer-right">

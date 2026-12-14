@@ -5,13 +5,13 @@ from app.repositories import flight_repo
 
 
 def sync_kc_flights() -> int:
-    if not config.AVIATIONSTACK_KEY or config.AVIATIONSTACK_KEY == "ВАШ_КЛЮЧ_AVIATIONSTACK":
+    if not config.AVIATIONSTACK_KEY or config.AVIATIONSTACK_KEY == "":
         raise ValueError("API-ключ Aviationstack не настроен в config.py")
 
     try:
         response = requests.get(
             "http://api.aviationstack.com/v1/flights",
-            params={"access_key": config.AVIATIONSTACK_KEY, "airline_iata": "KC", "limit": 15},
+            params={"access_key": config.AVIATIONSTACK_KEY, "airline_iata": "KC", "limit": 100},
             timeout=10
         )
         response.raise_for_status()

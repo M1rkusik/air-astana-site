@@ -1,6 +1,6 @@
 import psycopg2
 from psycopg2.extras import RealDictCursor
-from app import config
+from app.config import DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD
 from app.security import hash_password
 def get_connection():
     try:
@@ -95,7 +95,7 @@ def init_db():
             "VALUES (%s, %s, %s, %s) ON CONFLICT (username) DO NOTHING;",
             ("admin", "Главный диспетчер OCC", admin_hash, "admin")
         )
-        
+
         fleet_items=[
             ("Airbus A321LR", "x11", "image/a321lr.jpg", "166 PAX (16 Business / 150 Economy)", "7,400 km", "ALA - LHR (07:35)", "Pratt & Whitney PW1133G"),
             ("Airbus A321neo", "x10", "image/A321neo.jpg", "179 PAX (28 Business / 151 Economy)", "6,400 km", "NQZ - FRA (06:45)", "Pratt & Whitney PW1133G"),

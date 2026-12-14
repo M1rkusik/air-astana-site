@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Astana — Tickets, Flight Check & Admin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="header__title">
+            <a href="index.html">
+                <img src="image/Air_Astana_logo.png" alt="Air Astana logo">
+            </a>
+        </div>
+        <nav class="header__menu">
+            <ul>
+                <li><a href="index.html">About Us</a></li>
+                <li><a href="fleets.html">Fleet</a></li>
+                <li><a href="Hubs.html">Hubs</a></li>
+                <li><a href="dispatch.html">Live Schedule</a></li>
+                <li><a href="cabinet.html" id="nav-cabinet-link" class="active nav-auth-badge">Tickets &amp; Cabinet</a></li>
+                <li><a href="https://job.airastana.com/home?site_locale=ru" target="_blank">Join Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="section-container">
+        <div class="dispatch-header-bar">
+            <div>
+                <h2><span class="gold-accent">AIR ASTANA</span> | Бронирование билетов и Личный кабинет</h2>
+                <p>Оформление авиабилетов, проверка статуса рейса по коду брони (PNR) и управление ролями OCC</p>
+            </div>
+            <div class="sync-pill" id="cabinet-user-badge">Статус: Гость</div>
+        </div>
+
+        <div class="cabinet-grid">
+            <!-- Авторизация / Регистрация -->
+            <div class="cabinet-card">
+                <h3>Вход и регистрация</h3>
+                <label>Логин пользователя</label>
+                <input type="text" id="auth-username" placeholder="Например: admin">
+                <label>ФИО (только при регистрации нового аккаунта)</label>
+                <input type="text" id="auth-fullname" placeholder="Ruslan Mirkusik">
+                <label>Пароль</label>
+                <input type="password" id="auth-password" placeholder="Например: admin123">
+                <div class="btn-group">
+                    <button type="button" class="occ-btn" onclick="loginUser()">Войти</button>
+                    <button type="button" class="occ-btn gold" onclick="registerUser()">Регистрация</button>
+                    <button type="button" class="occ-btn danger hidden" id="logout-btn" onclick="logoutUser()">Выйти</button>
+                </div>
+            </div>
+
+            <!-- Покупка билета -->
+            <div class="cabinet-card gold-top">
+                <h3>Покупка авиабилета</h3>
+                <label>Выберите рейс из расписания</label>
+                <select id="buy-flight-select"></select>
+                <label>Имя и фамилия пассажира</label>
+                <input type="text" id="buy-pax-name" placeholder="RUSLAN MIRKUSIK">
+                <label>Место в салоне</label>
+                <input type="text" id="buy-seat" value="14A" placeholder="14A">
+                <label>Класс обслуживания</label>
+                <select id="buy-class">
+                    <option value="Economy">Economy — 38 000 ₸</option>
+                    <option value="Business">Business — 95 000 ₸</option>
+                </select>
+                <button type="button" class="occ-btn gold" onclick="buyTicket()">Купить билет и получить чек</button>
+                <div id="buy-receipt-output"></div>
+            </div>
+
+            <!-- Чек рейса по PNR -->
+            <div class="cabinet-card">
+                <h3>Чек рейса и проверка билета</h3>
+                <label>Код бронирования (формат KC-XXXXXX)</label>
+                <input type="text" id="check-pnr-input" placeholder="Введите код брони (напр. KC-8F3A91)">
+                <button type="button" class="occ-btn" onclick="checkTicketByCode()">Проверить билет и статус рейса</button>
+                <div id="check-pnr-output"></div>
+            </div>
+        </div>
+
+        <!-- Мои купленные билеты -->
+        <div class="cabinet-card hidden" id="my-tickets-section" style="margin-bottom: 28px;">
+            <h3>Мои оформленные билеты</h3>
+            <div class="table-wrapper">
+                <table class="occ-table">
+                    <thead>
+                        <tr>
+                            <th>Код брони</th>
+                            <th>Рейс</th>
+                            <th>Маршрут</th>
+                            <th>Время вылета</th>
+                            <th>Место / Класс</th>
+                            <th>Статус рейса</th>
+                        </tr>
+                    </thead>
+                    <tbody id="my-tickets-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Админ-панель (только для роли admin) -->
+        <div class="cabinet-card gold-top admin-only hidden" id="admin-section">
+            <h2 style="color: var(--aa-navy); margin-bottom: 18px;">Панель администратора OCC (Доступ: ADMIN)</h2>
+
+            <div class="cabinet-grid">
+                <div>
+                    <h3>Управление ролями пользователей</h3>
+                    <div class="table-wrapper">
+                        <table class="occ-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Логин</th>
+                                    <th>ФИО</th>
+                                    <th>Роль</th>
+                                    <th>Действие</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Реестр всех проданных билетов</h3>
+                    <div class="table-wrapper">
+                        <table class="occ-table">
+                            <thead>
+                                <tr>
+                                    <th>Бронь</th>
+                                    <th>Пассажир</th>
+                                    <th>Аккаунт</th>
+                                    <th>Рейс</th>
+                                    <th>Маршрут</th>
+                                    <th>Сумма</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-tickets-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-left">
+                <div class="logo">AIR ASTANA</div>
+                <div class="tagline">From the Heart of Eurasia.</div>
+            </div>
+            <div class="footer-center">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="index.html">About Us</a></li>
+                    <li><a href="fleets.html">Our Fleet</a></li>
+                    <li><a href="Hubs.html">Hubs &amp; Airports</a></li>
+                    <li><a href="dispatch.html">Live Schedule (OCC)</a></li>
+                    <li><a href="cabinet.html">Tickets &amp; Admin</a></li>
+                </ul>
+            </div>
+            <div class="footer-right">
+                <h4>Official Portals</h4>
+                <ul>
+                    <li><a href="https://airastana.com/" target="_blank">Air Astana Official</a></li>
+                    <li><a href="https://nomadclub.airastana.com/" target="_blank">Nomad Club</a></li>
+                    <li><a href="https://job.airastana.com/home?site_locale=ru" target="_blank">Recruitment Portal</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Air Astana OCC &amp; Showcase Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

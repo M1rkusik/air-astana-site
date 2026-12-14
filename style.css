@@ -759,16 +759,7 @@ main {
     margin-right: 6px;
 }
 
-@media (max-width: 768px) {
-    .occ-stats {
-        grid-template-columns: 1fr;
-    }
-    .dispatch-header-bar {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-    }
-}
+
 .occ-stats-4 {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -812,6 +803,104 @@ main {
             border-color: #C5A059;
             background: #FFFFFF;
         }
+
+
+        /* Auth, Ticketing & Admin Extensions */
+.nav-auth-badge {
+    background-color: var(--aa-navy);
+    color: var(--aa-gold) !important;
+    padding: 6px 14px !important;
+    border-radius: 999px;
+    border: 1px solid var(--aa-gold);
+    font-size: 13px !important;
+}
+
+.cabinet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.cabinet-card {
+    background: var(--aa-white);
+    padding: 24px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0, 24, 62, 0.06);
+    border-top: 4px solid var(--aa-navy);
+}
+
+.cabinet-card.gold-top {
+    border-top-color: var(--aa-gold);
+}
+
+.cabinet-card h3 {
+    color: var(--aa-navy);
+    margin-bottom: 14px;
+    font-size: 1.25rem;
+}
+
+.cabinet-card label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--aa-muted);
+    margin-bottom: 4px;
+}
+
+.cabinet-card input,
+.cabinet-card select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    background: #F8FAFC;
+}
+
+.cabinet-card input:focus,
+.cabinet-card select:focus {
+    outline: none;
+    border-color: var(--aa-gold);
+    background: var(--aa-white);
+}
+
+.btn-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ticket-receipt {
+    margin-top: 16px;
+    padding: 16px;
+    background: #F8FAFC;
+    border: 2px dashed var(--aa-gold);
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--aa-navy);
+}
+
+.role-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #EEF2F8;
+    color: var(--aa-navy);
+}
+
+.role-tag.admin {
+    background: var(--aa-navy);
+    color: var(--aa-gold);
+}
+
+.hidden {
+    display: none !important;
+}
         @media (max-width: 900px) {
             .occ-stats-4 {
                 grid-template-columns: repeat(2, 1fr);
@@ -822,3 +911,47 @@ main {
                 grid-template-columns: 1fr;
             }
         }
+
+@media (max-width: 768px) {
+    .occ-stats {
+        grid-template-columns: 1fr;
+    }
+    .dispatch-header-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}
+@media (max-width: 960px) {
+    .aircraft-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .gallery {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .airports-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 680px) {
+    .header {
+        flex-direction: column;
+        padding: 16px 20px;
+        gap: 14px;
+    }
+    .header__menu ul {
+        gap: 18px;
+    }
+    .main__title {
+        font-size: 2.2rem;
+    }
+    .highlights-grid,
+    .aircraft-grid,
+    .partners {
+        grid-template-columns: 1fr;
+    }
+    .about-card {
+        padding: 28px 20px;
+    }
+}
