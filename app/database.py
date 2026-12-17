@@ -22,11 +22,10 @@ def init_db():
     cursor = None
     try: 
         conn = get_connection()
-        cursor = conn.cursor
-        cursor.execute("DROP TABLE IF EXISTS flights")
+        cursor = conn.cursor()
         cursor.execute(
                 """
-                CREATE TABLE flights
+                CREATE TABLE IF NOT EXISTS flights
                 (
                 id SERIAL PRIMARY KEY,
                 flight_code VARCHAR(20) UNIQUE NOT NULL,
@@ -96,7 +95,7 @@ def init_db():
             ("admin", "Главный диспетчер OCC", admin_hash, "admin")
         )
 
-        fleet_items=[
+        fleet_items = [
             ("Airbus A321LR", "x11", "image/a321lr.jpg", "166 PAX (16 Business / 150 Economy)", "7,400 km", "ALA - LHR (07:35)", "Pratt & Whitney PW1133G"),
             ("Airbus A321neo", "x10", "image/A321neo.jpg", "179 PAX (28 Business / 151 Economy)", "6,400 km", "NQZ - FRA (06:45)", "Pratt & Whitney PW1133G"),
             ("Airbus A320neo", "x11", "image/a320neo.jpg", "148 PAX (16 Business / 132 Economy)", "6,300 km", "NQZ - ALA (01:40)", "Pratt & Whitney PW1127G"),
@@ -106,9 +105,26 @@ def init_db():
         ]
         for aircraft in fleet_items:
             cursor.execute(
-                "INSERT INTO fleet (model, badge, image_path, pax_capacity, flight_range, key_route, engines) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                "INSERT INTO fleet (model, badge, image_path, pax_capacity, flight_range, key_route, engines) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s);",
                 aircraft
             )
+
+        cursor.execute("SELECT COUNT(*) AS cnt FROM flights;")
+        if cursor.fetchone()["cnt"] == 0:
+            seed_flights = [
+                ("KC851", "Airbus A321neo", "2026-12-14 08:30", "NQZ - ALA", "On Time", 162),
+                ("KC901", "Boeing 767-300ER", "2026-12-14 11:15", "NQZ - LHR", "Delayed", 175),
+                ("KC131", "Airbus A321LR", "2026-12-14 14:40", "ALA - DXB", "On Time", 148),
+                ("KC621", "Airbus A320neo", "2026-12-14 17:20", "NQZ - PWQ", "Scheduled", 94)
+            ]
+            for flight in seed_flights:
+                cursor.execute(
+                    "INSERT INTO flights (flight_code, aircraft, departure_time, route, status, passengers) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (flight_code) DO NOTHING;",
+                    flight
+                )
+
         conn.commit()
     except Exception as exc:
         if conn:

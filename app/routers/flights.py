@@ -121,3 +121,25 @@ def log_navigation(event: NavigationEvent):
         return {"status": "logged"}
     except Exception as exc:
         raise HTTPException(status_code=500, detail="Ошибка записи лога: " + str(exc))
+
+@router.get("/fleet")
+def list_fleet():
+    conn = None
+    cursor = None
+    try:
+        conn = flight_repo.get_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT fleet.id, fleet.model, fleet.badge, fleet.image_path, "
+            "fleet.pax_capacity, fleet.flight_range, fleet.key_route, fleet.engines "
+            "FROM fleet ORDER BY fleet.id ASC;"
+        )
+        rows = [dict(row) for row in cursor.fetchall()]
+        return {"fleet": rows}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Ошибка загрузки флота: " + str(exc))
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
