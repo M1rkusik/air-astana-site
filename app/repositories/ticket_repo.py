@@ -10,6 +10,40 @@ def generate_booking_code() -> str:
     return "KC-" + code
 
 
+def calculate_ticket_price(route: str, ticket_class: str) -> int:
+    route_upper = (route or "").upper()
+    if "LHR" in route_upper or "FRA" in route_upper or "JFK" in route_upper or "NRT" in route_upper:
+        base_economy = 185000
+    elif "DXB" in route_upper or "IST" in route_upper or "BKK" in route_upper or "HKT" in route_upper:
+        base_economy = 115000
+    else:
+        base_economy = 38000
+
+    if ticket_class.lower() == "business":
+        return int(base_economy * 2.5)
+    return base_economy
+
+
+def get_occupied_seats(flight_id: int) -> list:
+    conn = None
+    cursor = None
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT tickets.seat_number FROM tickets "
+            "WHERE tickets.flight_id = %s AND tickets.status = 'CONFIRMED' "
+            "ORDER BY tickets.seat_number ASC;",
+            (flight_id,)
+        )
+        return [row["seat_number"] for row in cursor.fetchall()]
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+
 def purchase_ticket(user_id: int, flight_id: int, passenger_name: str, seat_number: str, ticket_class: str) -> dict:
     conn = None
     cursor = None
@@ -31,7 +65,18 @@ def purchase_ticket(user_id: int, flight_id: int, passenger_name: str, seat_numb
         if flight["passengers"] >= config.DEFAULT_AIRCRAFT_CAPACITY:
             raise ValueError("На данном рейсе не осталось свободных мест")
 
-        price_kzt = 95000 if ticket_class.lower() == "business" else 38000
+        normalized_seat = seat_number.strip().upper()
+
+        cursor.execute(
+            "SELECT tickets.id FROM tickets "
+            "WHERE tickets.flight_id = %s AND UPPER(tickets.seat_number) = %s "
+            "AND tickets.status = 'CONFIRMED';",
+            (flight_id, normalized_seat)
+        )
+        if cursor.fetchone():
+            raise ValueError("Место {} уже занято на этом рейсе. Выберите другое место.".format(normalized_seat))
+
+        price_kzt = calculate_ticket_price(flight["route"], ticket_class)
         booking_code = generate_booking_code()
 
         cursor.execute(
@@ -39,7 +84,7 @@ def purchase_ticket(user_id: int, flight_id: int, passenger_name: str, seat_numb
             "VALUES (%s, %s, %s, %s, %s, %s, %s) "
             "RETURNING tickets.id, tickets.booking_code, tickets.passenger_name, tickets.seat_number, "
             "tickets.ticket_class, tickets.price_kzt, tickets.status, tickets.purchased_at;",
-            (booking_code, user_id, flight_id, passenger_name.strip(), seat_number.strip().upper(), ticket_class, price_kzt)
+            (booking_code, user_id, flight_id, passenger_name.strip(), normalized_seat, ticket_class, price_kzt)
         )
         ticket = cursor.fetchone()
 

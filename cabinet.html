@@ -56,15 +56,16 @@
             <div class="cabinet-card gold-top">
                 <h3>Покупка авиабилета</h3>
                 <label>Выберите рейс из расписания</label>
-                <select id="buy-flight-select"></select>
+                <select id="buy-flight-select" onchange="updateFlightPriceAndSeats()"></select>
                 <label>Имя и фамилия пассажира</label>
                 <input type="text" id="buy-pax-name" placeholder="RUSLAN MIRKUSIK">
                 <label>Место в салоне</label>
                 <input type="text" id="buy-seat" value="14A" placeholder="14A">
+                <div id="occupied-seats-hint" style="font-size:12px; color:#64748B; margin-top:-8px; margin-bottom:10px;"></div>
                 <label>Класс обслуживания</label>
                 <select id="buy-class">
-                    <option value="Economy">Economy — 38 000 ₸</option>
-                    <option value="Business">Business — 95 000 ₸</option>
+                    <option value="Economy">Economy </option>
+                    <option value="Business">Business </option>
                 </select>
                 <button type="button" class="occ-btn gold" onclick="buyTicket()">Купить билет и получить чек</button>
                 <div id="buy-receipt-output"></div>

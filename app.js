@@ -122,6 +122,9 @@ async function registerUser() {
 
     localStorage.setItem("kc_access_token", data.token);
     location.reload();
+    if (password.length < 8) {
+    return alert("Пароль должен содержать минимум 8 символов!");
+}
 }
 
 function logoutUser() {
@@ -558,3 +561,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     await loadFleetFromDB();
     await loadFlights();
 });
+
+async function updateFlightPriceAndSeats() {
+    const select = document.getElementById("buy-flight-select");
+    const classSelect = document.getElementById("buy-class");
+    const hint = document.getElementById("occupied-seats-hint");
+    if (!select || !select.value) return;
+
+    const text = (select.options[select.selectedIndex].textContent || "").toUpperCase();
+    let economyPrice = 38000;
+    if (text.includes("LHR") || text.includes("FRA") || text.includes("JFK") || text.includes("NRT")) {
+        economyPrice = 185000;
+    } else if (text.includes("DXB") || text.includes("IST") || text.includes("BKK") || text.includes("HKT")) {
+        economyPrice = 115000;
+    }
+    const businessPrice = Math.round(economyPrice * 2.5);
+
+    if (classSelect) {
+        classSelect.options[0].textContent = "Economy — " + economyPrice.toLocaleString("ru-RU") + " ₸";
+        classSelect.options[1].textContent = "Business — " + businessPrice.toLocaleString("ru-RU") + " ₸";
+    }
+
+    if (hint) {
+        try {
+            const res = await fetch(API_URL + "/tickets/occupied/" + select.value);
+            if (res.ok) {
+                const data = await res.json();
+                hint.textContent = data.occupied_seats.length
+                    ? "Уже занятые места: " + data.occupied_seats.join(", ")
+                    : "Все места пока свободны";
+            }
+        } catch (err) {
+            hint.textContent = "";
+        }
+    }
+}

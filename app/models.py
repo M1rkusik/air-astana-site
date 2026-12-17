@@ -5,7 +5,7 @@ from typing import Optional
 class UserRegister(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
     full_name: str = Field(..., min_length=2, max_length=100)
-    password: str = Field(..., min_length=4, max_length=100)
+    password: str = Field(..., min_length=8, max_length=100)
 
 
 class UserLogin(BaseModel):
