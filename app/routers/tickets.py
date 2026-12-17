@@ -43,3 +43,11 @@ def my_tickets(current_user: dict = Depends(get_current_user)):
         return {"tickets": tickets}
     except Exception as exc:
         raise HTTPException(status_code=500, detail="Ошибка получения билетов: " + str(exc))
+
+@router.get("/occupied/{flight_id}")
+def occupied_seats(flight_id: int):
+    try:
+        seats = ticket_repo.get_occupied_seats(flight_id)
+        return {"flight_id": flight_id, "occupied_seats": seats}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Ошибка проверки занятых мест: " + str(exc))
